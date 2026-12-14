@@ -9,11 +9,26 @@ connection = pika.BlockingConnection(
 
 channel = connection.channel()
 
+# Declara a Exchange
+channel.exchange_declare(
+    exchange="orders_exchange",
+    exchange_type="direct",
+    durable=True
+)
+
 # Declara a fila
 channel.queue_declare(
     queue="orders",
     durable=True
 )
+
+# Associa a fila à Exchange
+channel.queue_bind(
+    exchange="orders_exchange",
+    queue="orders",
+    routing_key="order.created"
+)
+
 # Cria um pedido fictício
 order = {
     "order_id": 1001,
@@ -28,8 +43,8 @@ message = json.dumps(order)
 
 # Publica a mensagem
 channel.basic_publish(
-    exchange="",
-    routing_key="orders",
+    exchange="orders_exchange",
+    routing_key="order.created",
     body=message
 )
 
